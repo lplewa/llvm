@@ -222,6 +222,15 @@ def do_configure(args, passthrough_args):
             ]
         )
 
+        if args.offload_path:
+            offload_path = os.path.abspath(args.offload_path)
+            cmake_cmd.extend(
+                [
+                    f"-DUR_OFFLOAD_INSTALL_DIR={offload_path}",
+                    f"-DUR_OFFLOAD_INCLUDE_DIR={os.path.join(offload_path, 'include')}",
+                ]
+            )
+
     if libclc_enabled:
         cmake_cmd.extend(
             [
@@ -355,6 +364,11 @@ def main():
         "--offload",
         action="store_true",
         help="Enable UR liboffload adapter (experimental)",
+    )
+    parser.add_argument(
+        "--offload-path",
+        metavar="PATH",
+        help="Optional path to user provided liboffload installation",
     )
     parser.add_argument(
         "--level_zero_adapter_version",

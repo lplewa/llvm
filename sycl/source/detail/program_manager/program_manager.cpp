@@ -100,6 +100,7 @@ createSpirvProgram(context_impl &Context, const unsigned char *Data,
 // TODO replace this with a new UR API function
 static bool isDeviceBinaryTypeSupported(context_impl &ContextImpl,
                                         ur::DeviceBinaryType Format) {
+
   // All formats except SYCL_DEVICE_BINARY_TYPE_SPIRV are supported.
   if (Format != SYCL_DEVICE_BINARY_TYPE_SPIRV)
     return true;
@@ -128,6 +129,10 @@ static bool isDeviceBinaryTypeSupported(context_impl &ContextImpl,
         ver.find("OpenCL 2.0") == std::string::npos)
       return true;
   }
+
+  // TODO: ???
+  if (ContextBackend == backend::ext_oneapi_offload)
+    return true;
 
   // We need cl_khr_il_program extension to be present
   // and we can call clCreateProgramWithILKHR using the extension
@@ -3425,6 +3430,12 @@ bool doesImageTargetMatchDevice(const RTDeviceBinaryImage &Img,
         return (strcmp(Target, __SYCL_DEVICE_BINARY_TARGET_AMDGCN) == 0 ||
                 strcmp(Target, __SYCL_DEVICE_BINARY_TARGET_LLVM_AMDGCN) == 0);
       }
+      if (PlatformName == "LEVEL_ZERO") {
+        return (strcmp(Target, __SYCL_DEVICE_BINARY_TARGET_SPIRV64) == 0 ||
+                strcmp(Target, __SYCL_DEVICE_BINARY_TARGET_SPIRV64_GEN) == 0 ||
+                strcmp(Target, __SYCL_DEVICE_BINARY_TARGET_SPIRV64_FPGA) == 0);
+      }
+
       assert(false && "Unhandled liboffload platform");
       return false;
     }
