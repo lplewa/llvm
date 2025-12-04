@@ -219,6 +219,8 @@ def do_configure(args, passthrough_args):
         cmake_cmd.extend(
             [
                 "-DUR_BUILD_ADAPTER_OFFLOAD=ON",
+                "-DUR_OFFLOAD_INSTALL_DIR=~/workspace/install-new/",
+                "-DUR_OFFLOAD_INCLUDE_DIR=~/workspace/install-new/include",
             ]
         )
 
