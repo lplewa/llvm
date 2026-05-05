@@ -510,6 +510,11 @@ UR_APIEXPORT ur_result_t UR_APICALL urEnqueueKernelLaunchWithArgsExp(
                                  pArgs[i].value.memObjTuple.flags);
       break;
     case UR_EXP_KERNEL_ARG_TYPE_LOCAL:
+      // Only the Level Zero offload plugin currently honors local-memory
+      // arguments via the pointer-array launch path. Other plugins will
+      // ignore the value.
+      hKernel->Args.addLocalArg(pArgs[i].index, pArgs[i].size);
+      break;
     case UR_EXP_KERNEL_ARG_TYPE_SAMPLER:
       return UR_RESULT_ERROR_UNSUPPORTED_FEATURE;
     default:

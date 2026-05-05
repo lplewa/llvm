@@ -60,6 +60,15 @@ struct ur_kernel_handle_t_ : RefCounted {
       Pointers[Index] = &Storage[InsertPos];
     }
 
+    // Add a shared-local-memory argument. The Level Zero offload plugin's
+    // pointer-array launch path expects the corresponding pArguments[Index]
+    // entry to point to a size_t value holding the SLM size in bytes, which
+    // is exactly what addArg produces when handed a size_t-sized value.
+    // Other offload backends do not currently support local memory.
+    void addLocalArg(size_t Index, size_t Size) {
+      addArg(Index, sizeof(size_t), &Size);
+    }
+
     void addMemObjArg(int Index, ur_mem_handle_t hMem, ur_mem_flags_t Flags) {
       // Handle zero-sized buffers
       if (hMem == nullptr) {
