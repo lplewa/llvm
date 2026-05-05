@@ -200,9 +200,12 @@ static ur_result_t urEnqueueKernelLaunch(
   LaunchArgs.GroupSize.z = GroupSize[2];
   LaunchArgs.DynSharedMemory = 0;
 
+  const auto &ArgPointers = hKernel->Args.getPointers();
+  const auto &ArgSizes = hKernel->Args.getParamSizes();
   OL_RETURN_ON_ERR(olLaunchKernel(
       Queue, hQueue->OffloadDevice, hKernel->OffloadKernel,
-      hKernel->Args.getStorage(), hKernel->Args.getStorageSize(), &LaunchArgs));
+      ArgPointers.empty() ? nullptr : const_cast<void **>(ArgPointers.data()),
+      ArgSizes.empty() ? nullptr : ArgSizes.data(), &LaunchArgs));
 
   OL_RETURN_ON_ERR(makeEvent(UR_COMMAND_KERNEL_LAUNCH, Queue, hQueue, phEvent));
   return UR_RESULT_SUCCESS;
